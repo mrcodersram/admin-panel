@@ -1,0 +1,197 @@
+<!-- complete-registration.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>TriCodeX - Complete Registration</title>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4SQfFmBT6Iwl6T3M_RpjsclmYYuSyHwI",
+      authDomain: "tricodex-platform.firebaseapp.com",
+      projectId: "tricodex-platform",
+      storageBucket: "tricodex-platform.firebasestorage.app",
+      messagingSenderId: "236753449256",
+      appId: "1:236753449256:web:f3865775f08a70272be01d",
+      measurementId: "G-WXENHYS32K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const msg = document.getElementById("message");
+    const registerBtn = document.getElementById("registerBtn");
+    const nameInput = document.getElementById("name");
+    const passInput = document.getElementById("password");
+    const confirmPassInput = document.getElementById("confirmPassword");
+    const roleSelect = document.getElementById("role");
+
+    // Check email verification & enable form
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        msg.textContent = "❌ No user signed in!";
+        registerBtn.disabled = true;
+        return;
+      }
+
+      await user.reload();
+      if (!user.emailVerified) {
+        msg.textContent = "❌ Please verify your email first!";
+        registerBtn.disabled = true;
+        return;
+      }
+
+      msg.textContent = "✅ Email verified! Complete your registration.";
+      registerBtn.disabled = false;
+
+      // Check if Admin already exists
+      const q = query(collection(db, "admins"), where("role", "==", "Admin"));
+      const snap = await getDocs(q);
+      if (snap.size > 0) {
+        const adminOption = roleSelect.querySelector('option[value="Admin"]');
+        if (adminOption) adminOption.disabled = true;
+      }
+    });
+
+    // Complete registration function
+    async function completeRegistration() {
+      const user = auth.currentUser;
+      if (!user) {
+        msg.textContent = "❌ No user signed in!";
+        return;
+      }
+
+      const name = nameInput.value.trim();
+      const password = passInput.value.trim();
+      const confirmPass = confirmPassInput.value.trim();
+      const role = roleSelect.value;
+
+      if (!name || !password || !confirmPass) {
+        msg.textContent = "❌ Fill all fields!";
+        return;
+      }
+
+      if (password !== confirmPass) {
+        msg.textContent = "❌ Password and Confirm Password do not match!";
+        return;
+      }
+
+      try {
+        // Update user password
+        await updatePassword(user, password);
+
+        // Generate 10-digit pass key
+        const passKey = Math.floor(1000000000 + Math.random() * 9000000000).toString();
+
+        // Prepare user data
+        const userData = {
+          uid: user.uid,
+          name: name,
+          email: user.email,
+          role: role,
+          passKey: passKey,
+          verified: true,
+          createdAt: serverTimestamp()
+        };
+
+        // Store in Firestore
+        await setDoc(doc(db, "admins", user.uid), userData);
+
+        // 🔹 Store in localStorage for instant admin panel access
+        localStorage.setItem("adminUser", JSON.stringify(userData));
+
+        msg.innerHTML = `✅ Registration complete! Your pass key: <b>${passKey}</b>`;
+
+        // Redirect to admin panel after short delay
+        setTimeout(() => window.location.href = "index.html", 2000);
+
+      } catch (err) {
+        msg.textContent = "❌ " + err.message;
+      }
+    }
+
+    window.completeRegistration = completeRegistration;
+  </script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1e1e2f;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 40px;
+      border-radius: 15px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #00bcd4;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #00bcd4;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2>Complete Registration</h2>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="password" id="password" placeholder="Password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+    <select id="role">
+      <option value="Admin">Admin</option>
+      <option value="Sub-Admin">Sub-Admin</option>
+    </select>
+    <button id="registerBtn" onclick="completeRegistration()" disabled>Complete Registration</button>
+    <p id="message"></p>
+  </div>
+</body>
+
+</html>

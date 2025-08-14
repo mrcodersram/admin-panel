@@ -1,0 +1,96 @@
+<!-- admin-login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TriCodeX Admin Login</title>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.21.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA4SQfFmBT6Iwl6T3M_RpjsclmYYuSyHwI",
+    authDomain: "tricodex-platform.firebaseapp.com",
+    projectId: "tricodex-platform",
+    storageBucket: "tricodex-platform.firebasestorage.app",
+    messagingSenderId: "236753449256",
+    appId: "1:236753449256:web:f3865775f08a70272be01d",
+    measurementId: "G-WXENHYS32K"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const msg = document.getElementById("message");
+
+  async function loginAdmin() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const passKey = document.getElementById("passKey").value.trim();
+
+    if(!email || !password || !passKey){
+      msg.textContent = "❌ Fill all fields!";
+      msg.style.color="red";
+      return;
+    }
+
+    try{
+      const result = await signInWithEmailAndPassword(auth,email,password);
+      const user = result.user;
+
+      const docRef = doc(db,"admins",user.uid);
+      const snap = await getDoc(docRef);
+
+      if(!snap.exists() || !snap.data().verified){
+        msg.textContent = "❌ Complete registration first!";
+        msg.style.color="red";
+        return;
+      }
+
+      if(snap.data().passKey !== passKey){
+        msg.textContent = "❌ Invalid pass key!";
+        msg.style.color="red";
+        return;
+      }
+
+      // Role check
+      const role = snap.data().role;
+
+      msg.textContent = `✅ Login successful! Role: ${role}`;
+      msg.style.color="green";
+
+      // Redirect to admin panel
+      setTimeout(()=> window.location.href="index.html",2000);
+
+    } catch(err){
+      msg.textContent = "❌ "+err.message;
+      msg.style.color="red";
+    }
+  }
+
+  window.loginAdmin = loginAdmin;
+</script>
+
+<style>
+  body{font-family:'Segoe UI',sans-serif;background:#1e1e2f;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}
+  .card{background:rgba(255,255,255,0.05);padding:40px;border-radius:15px;width:360px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.4);}
+  h2{margin-bottom:20px;color:#00bcd4;}
+  input{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:none;}
+  button{width:100%;padding:12px;margin-top:12px;border:none;border-radius:8px;background:#00bcd4;color:#fff;font-size:1rem;cursor:pointer;}
+  #message{margin-top:12px;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Admin Login</h2>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <input type="text" id="passKey" placeholder="Pass Key">
+  <button onclick="loginAdmin()">Login</button>
+  <p id="message"></p>
+  <a href="register.html">Back to login options</a>
+</div>
+</body>
+</html>

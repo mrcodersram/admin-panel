@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DevStore Admin — Full Responsive</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      display: none;
+      /* Hide until login check passes */
+    }
+
+    #loadingScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: sans-serif;
+      font-size: 18px;
+    }
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <div id="loadingScreen"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand" id="brand">
+      <div class="logo-icon"><i class="fa-solid fa-user"></i></div>
+      <div>
+        <h1>TriCodeX</h1>
+        <div class="muted" style="font-size:12px">TriCodeX Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#" data-page="dashboard" class="active"><span class="ico"><i
+            class="fa-solid fa-gauge-high"></i></span><span class="label">Dashboard</span></a>
+      <a href="#" data-page="projects"><span class="ico"><i class="fa-solid fa-folder-open"></i></span><span
+          class="label">Projects</span></a>
+      <a href="#" data-page="products"><span class="ico"><i class="fa-solid fa-box-open"></i></span><span
+          class="label">Products</span></a>
+      <a href="#" data-page="users"><span class="ico"><i class="fa-solid fa-users"></i></span><span
+          class="label">Users</span></a>
+      <a href="#" data-page="analytics"><span class="ico"><i class="fa-solid fa-chart-line"></i></span><span
+          class="label">Analytics</span></a>
+      <a href="#" data-page="settings"><span class="ico"><i class="fa-solid fa-gear"></i></span><span
+          class="label">Settings</span></a>
+    </nav>
+
+    <div class="bottom">
+
+      <div>
+        <button id="collapseBtn" class="collapse-btn" title="Collapse sidebar"><i
+            class="fa-solid fa-angle-left"></i></button>
+      </div>
+
+      <div class="label">
+        <div style="color: #2ea7ff;"><i class="fa-solid fa-user"></i> Admin Panel</div>
+        <div style="color: #2ea7ff;" class="muted">v1.0</div>
+      </div>
+
+
+    </div>
+
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="hambtn" class="btn menu-btn" title="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass muted"></i>
+        <input id="searchInput" placeholder="Search projects, users, products..." />
+        <button id="clearSearch" class="btn" title="Clear search" style="display:none"><i
+            class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="toggle" title="Theme">
+          <label style="font-size:13px;margin-right:6px" id="themeLabel">Dark</label>
+          <input type="checkbox" id="themeSwitch" />
+        </div>
+
+        <div class="user" id="userBlock" tabindex="0" aria-haspopup="true">
+          <div class="avatar" id="avatar">AP</div>
+          <div class="name">
+            <span id="userName">AKASH</span>
+            <span class="muted" id="userRole">Admin</span>
+          </div>
+
+          <div class="drop" id="userDrop" role="menu" aria-hidden="true">
+            <a href="#" id="profileLink"><i class="fa-solid fa-user" style="width:18px"></i> Profile</a>
+            <a href="#" id="accountLink"><i class="fa-solid fa-gear" style="width:18px"></i> Account Settings</a>
+            <a href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket" style="width:18px"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content" id="content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="dashboard">
+        <div class="header-row">
+          <div>
+            <h2>Dashboard</h2>
+            <div class="muted">Welcome back, <strong id="welcomeName">Akash</strong> — here's the quick overview.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="chip">Active projects: <strong id="projectCount">4</strong></div>
+            <button class="btn btn-primary" id="addProjectBtn"><i class="fa-solid fa-plus"></i> New Project</button>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <h3>Quick Analytics</h3>
+            <div class="muted">Visits, conversions, uptime</div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <div style="flex:1">
+                <div class="muted">Visitors</div>
+                <div style="font-size:22px;font-weight:700">3,412</div>
+              </div>
+              <div style="flex:1">
+                <div class="muted">Sales</div>
+                <div style="font-size:22px;font-weight:700">128</div>
+              </div>
+              <div style="flex:1">
+                <div class="muted">Uptime</div>
+                <div style="font-size:22px;font-weight:700">99.98%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent Projects</h3>
+            <div class="muted">Click a project to open details</div>
+            <div class="list" id="projectsList" style="margin-top:8px">
+              <!-- js fills -->
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Users</h3>
+            <div class="muted">Latest signups</div>
+            <div class="list" id="usersList" style="margin-top:8px"></div>
+          </div>
+
+          <div class="card">
+            <h3>Tasks</h3>
+            <div class="muted">Today's top tasks</div>
+            <div style="margin-top:8px" class="list">
+              <div class="item">
+                <div>Finish checkout UI</div>
+                <div class="muted">2h</div>
+              </div>
+              <div class="item">
+                <div>Deploy staging</div>
+                <div class="muted">4h</div>
+              </div>
+              <div class="item">
+                <div>Database backup</div>
+                <div class="muted">6h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other pages can be added here similarly -->
+
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+    // 🔹 Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4SQfFmBT6Iwl6T3M_RpjsclmYYuSyHwI",
+      authDomain: "tricodex-platform.firebaseapp.com",
+      projectId: "tricodex-platform",
+      storageBucket: "tricodex-platform.firebasestorage.app",
+      messagingSenderId: "236753449256",
+      appId: "1:236753449256:web:f3865775f08a70272be01d",
+      measurementId: "G-WXENHYS32K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loadingScreen = document.getElementById("loadingScreen");
+
+    // 🔹 Function to update UI with user data
+    async function updateUserUI(userData) {
+      document.getElementById("userName").textContent = userData.name;
+      document.getElementById("welcomeName").textContent = userData.name;
+      document.getElementById("userRole").textContent = userData.role;
+    }
+
+    // 🔹 Logout handler
+    document.getElementById("logoutLink").addEventListener("click", async () => {
+      await signOut(auth);
+      localStorage.removeItem("adminUser");
+      window.location.href = "login.html";
+    });
+
+    // 🔹 Auth state check
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        // Not logged in → redirect
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        // ✅ First check localStorage
+        let userData = JSON.parse(localStorage.getItem("adminUser"));
+        if (userData) {
+          await updateUserUI(userData);
+          loadingScreen.style.display = "none";
+          document.body.style.display = "";
+          return;
+        }
+
+        // 🔹 Fetch from Firestore
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (!userSnap.exists()) {
+          // Registration not complete → redirect
+          window.location.href = "register.html";
+          return;
+        }
+
+        userData = userSnap.data();
+
+        // 🔹 Save to localStorage
+        localStorage.setItem("adminUser", JSON.stringify(userData));
+
+        // 🔹 Update UI and show page
+        await updateUserUI(userData);
+        loadingScreen.style.display = "none";
+        document.body.style.display = "";
+        console.log("✅ Access granted to admin panel.");
+
+      } catch (err) {
+        console.error("Error fetching user data:", err);
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+
+</body>
+
+</html>
